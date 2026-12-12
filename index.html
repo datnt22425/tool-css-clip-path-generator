@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Clip-path Generator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+.container{max-width:1050px;margin:35px auto;padding:20px}
+header{text-align:center;margin-bottom:25px}
+header h1{color:#2563eb;margin-bottom:8px}
+header p{color:#64748b}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 15px #0000000d}
+h2{font-size:19px;margin-top:0}
+label{display:block;font-weight:bold;margin:14px 0 7px}
+select,textarea,input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+textarea{min-height:100px;resize:vertical;font-family:monospace}
+.preview{height:280px;background:#e2e8f0;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shape{width:190px;height:190px;background:linear-gradient(135deg,#2563eb,#9333ea);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:8px;padding:11px 15px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#64748b}
+button:hover{opacity:.88}
+.code{background:#0f172a;color:#86efac;padding:15px;border-radius:8px;overflow-wrap:anywhere;font-family:monospace;line-height:1.6}
+.note{color:#64748b;font-size:13px;margin-top:8px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.container{margin:10px auto;padding:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>CSS Clip-path Generator</h1>
+<p>Tạo hình dạng CSS clip-path và xem kết quả trực tiếp.</p>
+</header>
+
+<div class="layout">
+<section class="panel">
+<h2>Thiết lập hình dạng</h2>
+
+<label for="preset">Chọn hình mẫu</label>
+<select id="preset">
+<option value="polygon(50% 0%,100% 50%,50% 100%,0% 50%)">Hình kim cương</option>
+<option value="polygon(50% 0%,0% 100%,100% 100%)">Hình tam giác</option>
+<option value="polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%)">Hình lục giác</option>
+<option value="polygon(25% 0%,75% 0%,100% 100%,0% 100%)">Hình thang</option>
+<option value="polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 95%,50% 72%,21% 95%,32% 57%,2% 35%,39% 35%)">Hình ngôi sao</option>
+<option value="circle(50% at 50% 50%)">Hình tròn</option>
+<option value="ellipse(50% 35% at 50% 50%)">Hình elip</option>
+<option value="inset(10% 10% 10% 10%)">Hình chữ nhật bo góc vuông</option>
+</select>
+
+<label for="custom">Tùy chỉnh giá trị clip-path</label>
+<textarea id="custom" spellcheck="false">polygon(50% 0%,100% 50%,50% 100%,0% 50%)</textarea>
+<p class="note">Ví dụ: polygon(50% 0%, 100% 100%, 0% 100%)</p>
+
+<label for="color">Màu hình</label>
+<input type="color" id="color" value="#2563eb">
+
+<label for="size">Kích thước hình: <span id="sizeValue">190</span>px</label>
+<input type="range" id="size" min="80" max="250" value="190">
+
+<div class="buttons">
+<button id="reset" class="secondary">Đặt lại</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>Xem trước</h2>
+<div class="preview">
+<div class="shape" id="shape"></div>
+</div>
+
+<h2 style="margin-top:22px">CSS được tạo</h2>
+<div class="code" id="output"></div>
+<div class="buttons">
+<button id="copy">Sao chép CSS</button>
+<button id="download" class="secondary">Tải file CSS</button>
+</div>
+<p class="note" id="message"></p>
+</section>
+</div>
+</div>
+
+<script>
+const preset = document.getElementById("preset");
+const custom = document.getElementById("custom");
+const color = document.getElementById("color");
+const size = document.getElementById("size");
+const sizeValue = document.getElementById("sizeValue");
+const shape = document.getElementById("shape");
+const output = document.getElementById("output");
+const message = document.getElementById("message");
+
+function update(){
+    const clip = custom.value.trim();
+
+    shape.style.clipPath = clip || "none";
+    shape.style.background = color.value;
+    shape.style.width = size.value + "px";
+    shape.style.height = size.value + "px";
+    sizeValue.textContent = size.value;
+
+    output.textContent =
+`.my-shape {
+  width: ${size.value}px;
+  height: ${size.value}px;
+  background: ${color.value};
+  clip-path: ${clip || "none"};
+}`;
+    message.textContent = "";
+}
+
+preset.addEventListener("change",()=>{
+    custom.value = preset.value;
+    update();
+});
+
+custom.addEventListener("input",update);
+color.addEventListener("input",update);
+size.addEventListener("input",update);
+
+document.getElementById("reset").addEventListener("click",()=>{
+    preset.selectedIndex = 0;
+    custom.value = preset.value;
+    color.value = "#2563eb";
+    size.value = 190;
+    update();
+});
+
+document.getElementById("copy").addEventListener("click",async()=>{
+    try{
+        await navigator.clipboard.writeText(output.textContent);
+        message.textContent = "Đã sao chép CSS!";
+    }catch(error){
+        message.textContent = "Không thể sao chép. Hãy chọn và copy CSS thủ công.";
+    }
+});
+
+document.getElementById("download").addEventListener("click",()=>{
+    const blob = new Blob([output.textContent],{type:"text/css"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "clip-path.css";
+    a.click();
+    URL.revokeObjectURL(url);
+});
+
+update();
+</script>
+</body>
+</html>
